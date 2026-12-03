@@ -1,0 +1,5 @@
+# Connectivity and SSH administration helpers, isolated from future app deps.
+paramiko==5.1.0
+psycopg[binary]==3.3.9
+redis==8.2.0
+minio==7.2.20

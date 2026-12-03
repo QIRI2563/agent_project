@@ -1,0 +1,9 @@
+# Local credentials and operational state
+.secrets/
+.local/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/

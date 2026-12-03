@@ -1,0 +1,6 @@
+{
+  "id": "tiktok-product-ai",
+  "requested_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5892224899909383&lang=en",
+  "accessed": "2026-12-02",
+  "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1028)>"
+}

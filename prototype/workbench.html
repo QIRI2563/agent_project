@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电商创作工作台 · 原型</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --line: #e5e7eb; --text: #1f2937; --muted: #6b7280;
+    --primary: #4f46e5; --primary-soft: #eef2ff; --ok: #059669; --ok-soft: #ecfdf5;
+    --warn: #d97706; --warn-soft: #fffbeb; --err: #dc2626; --err-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 12px; color: var(--text); }
+  button:hover { border-color: var(--primary); color: var(--primary); }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover { opacity: .9; color: #fff; }
+  button.small { padding: 3px 8px; font-size: 12px; }
+  input, textarea, select { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; width: 100%; background: #fff; }
+  textarea { resize: vertical; }
+  h2 { font-size: 18px; margin-bottom: 4px; }
+  h3 { font-size: 15px; margin-bottom: 10px; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  /* 顶栏 */
+  .topbar { height: 52px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 16px; gap: 16px; flex-shrink: 0; }
+  .logo { font-weight: 700; color: var(--primary); }
+  .crumb { color: var(--muted); }
+  .crumb b { color: var(--text); }
+  .topbar .spacer { flex: 1; }
+  .quota { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .quota .bar { width: 100px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .quota .bar i { display: block; height: 100%; width: 38%; background: var(--primary); }
+  .task-btn { position: relative; }
+  .task-btn .dot { position: absolute; top: -4px; right: -4px; background: var(--warn); color: #fff; border-radius: 9px; font-size: 11px; padding: 0 5px; }
+
+  /* 主体三栏 */
+  .main { flex: 1; display: grid; grid-template-columns: 180px 1fr 340px; min-height: 0; }
+  .nav { background: var(--panel); border-right: 1px solid var(--line); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .nav .item { padding: 9px 12px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .nav .item:hover { background: var(--bg); }
+  .nav .item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav .sep { height: 1px; background: var(--line); margin: 8px 4px; }
+  .nav .label { font-size: 12px; color: var(--muted); padding: 4px 12px; }
+
+  .content { overflow-y: auto; padding: 20px 24px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; gap: 12px; }
+
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.err { background: var(--err-soft); color: var(--err); }
+  .tag.pri { background: var(--primary-soft); color: var(--primary); }
+
+  /* 步骤条 */
+  .steps { display: flex; gap: 8px; margin-bottom: 16px; }
+  .step { flex: 1; padding: 10px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .step b { display: block; color: var(--text); font-size: 13px; }
+  .step.done { border-color: var(--ok); }
+  .step.done b::before { content: "✓ "; color: var(--ok); }
+  .step.cur { border-color: var(--primary); background: var(--primary-soft); }
+
+  /* 商品图占位 */
+  .ph { border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; aspect-ratio: 1; }
+  .ph svg { width: 46%; height: 46%; }
+  .ph .cap { position: absolute; left: 6px; top: 6px; }
+  .bg-white { background: #fff; border: 1px solid var(--line); }
+  .bg-photo { background: linear-gradient(160deg, #d6d3d1, #a8a29e); }
+  .bg-kitchen { background: linear-gradient(160deg, #fde68a, #fdba74 60%, #c2410c); }
+  .bg-bath { background: linear-gradient(160deg, #bae6fd, #7dd3fc 60%, #0369a1); }
+  .bg-wood { background: linear-gradient(160deg, #e7d3b5, #b08968 70%, #7f5539); }
+  .bg-green { background: linear-gradient(160deg, #d9f99d, #86efac 60%, #15803d); }
+
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; background: #fafafa; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; cursor: pointer; font-size: 13px; background: #fff; }
+  .chip.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+  .tpl { border: 2px solid transparent; border-radius: 10px; cursor: pointer; padding: 4px; }
+  .tpl.on { border-color: var(--primary); }
+  .tpl .name { font-size: 12px; text-align: center; padding: 4px 0 0; }
+
+  .result { border: 2px solid transparent; border-radius: 10px; padding: 6px; background: var(--panel); }
+  .result.picked { border-color: var(--ok); }
+  .result .acts { display: flex; gap: 4px; margin-top: 6px; }
+  .result .acts button { flex: 1; }
+
+  .cost { display: flex; justify-content: space-between; align-items: center; background: var(--warn-soft); border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; }
+
+  .overlay-text { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.45); color: #fff; padding: 6px 8px; font-size: 12px; }
+  .price-badge { position: absolute; right: 6px; bottom: 34px; background: var(--err); color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+
+  /* 分镜 */
+  .shot { display: grid; grid-template-columns: 28px 110px 1fr 120px 90px; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+  .shot .no { font-weight: 700; color: var(--muted); text-align: center; }
+  .shot .ph { aspect-ratio: 16/10; }
+  .timeline { display: flex; height: 36px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .timeline div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; border-right: 2px solid #fff; }
+
+  /* 审核对照 */
+  .compare { display: grid; grid-template-columns: 1fr 1fr 260px; gap: 16px; }
+  .check { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+
+  /* AI 面板 */
+  .ai { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .ai-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .ai-head b { color: var(--primary); }
+  .ai-quick { padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
+  .ai-msgs { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 92%; padding: 10px 12px; border-radius: 10px; line-height: 1.6; font-size: 13px; }
+  .msg.bot { background: var(--bg); align-self: flex-start; }
+  .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+  .msg .proposal { margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .msg .proposal .row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+  .msg .proposal .btns { display: flex; gap: 6px; margin-top: 8px; }
+  .ai-input { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+  .ai-input textarea { height: 40px; }
+
+  /* 任务抽屉 */
+  .drawer { position: fixed; top: 52px; right: 0; width: 420px; bottom: 0; background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.1); transform: translateX(100%); transition: transform .2s; z-index: 10; padding: 16px; overflow-y: auto; }
+  .drawer.open { transform: none; }
+  .task { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .task .top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .prog { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--primary); }
+
+  .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+
+  .proto-note { background: #fefce8; border: 1px dashed #facc15; color: #854d0e; font-size: 12px; padding: 6px 10px; border-radius: 6px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div class="topbar">
+  <span class="logo">◆ 电商创作工作台</span>
+  <span class="crumb">商品项目 / <b>北欧陶瓷保温杯 350ml</b></span>
+  <select style="width:auto">
+    <option>北欧陶瓷保温杯 350ml</option>
+    <option>折叠收纳箱 3件套</option>
+    <option>硅胶厨房刮刀</option>
+  </select>
+  <span class="spacer"></span>
+  <div class="quota">本月额度 <div class="bar"><i></i></div> 已用 ¥ 76 / 200</div>
+  <button class="task-btn" onclick="toggleDrawer()">任务进度 <span class="dot">2</span></button>
+  <button class="primary" onclick="go('export')">导出</button>
+</div>
+
+<div class="main">
+  <!-- 左侧导航 -->
+  <div class="nav">
+    <div class="label">当前商品</div>
+    <div class="item active" data-page="product">商品资料 <span class="tag warn">2 待确认</span></div>
+    <div class="item" data-page="image">图片制作</div>
+    <div class="item" data-page="video">视频制作</div>
+    <div class="item" data-page="review">修改审核</div>
+    <div class="item" data-page="export">成品导出</div>
+    <div class="sep"></div>
+    <div class="item" data-page="assets">素材记录</div>
+    <div class="item" data-page="billing">费用记录</div>
+  </div>
+
+  <!-- 中间工作区 -->
+  <div class="content">
+    <div class="proto-note">原型演示：所有数据、图片与费用均为模拟，按钮仅演示交互流程。</div>
+
+    <!-- 商品资料 -->
+    <section class="page active" id="page-product">
+      <div class="head-row">
+        <div><h2>商品资料</h2><div class="muted">图片和视频都基于这里确认过的资料生成。AI 提取的内容需要你确认后才会使用。</div></div>
+        <button class="primary" onclick="toast('资料已保存')">保存资料</button>
+      </div>
+
+      <div class="card">
+        <h3>商品素材 <span class="muted">· 原图始终保留</span></h3>
+        <div class="grid g5">
+          <div><div class="ph bg-photo"><span class="cap tag">实拍</span>{CUP}</div><div class="muted" style="margin-top:4px">正面.jpg</div></div>
+          <div><div class="ph bg-photo"><span class="cap tag">实拍</span>{CUP}</div><div class="muted" style="margin-top:4px">侧面.jpg</div></div>
+          <div><div class="ph bg-photo"><span class="cap tag">实拍</span>{CUP}</div><div class="muted" style="margin-top:4px">杯底.jpg</div></div>
+          <div><div class="ph bg-wood"><span class="cap tag pri">风格参考</span></div><div class="muted" style="margin-top:4px">竞品氛围图.png</div></div>
+          <div class="ph bg-white" style="border-style:dashed;cursor:pointer;flex-direction:column;color:var(--muted)" onclick="toast('选择文件…')">＋<br><span style="font-size:12px">上传素材</span></div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>基本信息</h3>
+          <div class="field"><label>商品名称</label><input value="北欧陶瓷保温杯 350ml"></div>
+          <div class="field"><label>品类</label><input value="家居日用 / 杯具"></div>
+          <div class="field"><label>材质 <span class="tag warn">AI 提取 · 待确认</span></label>
+            <div style="display:flex;gap:6px"><input value="内胆 304 不锈钢 + 外层陶瓷釉"><button class="small" onclick="confirmTag(this)">确认</button></div></div>
+          <div class="field"><label>保温时长 <span class="tag err">缺失</span></label><input placeholder="请填写实测数据，AI 不会替你编写功效"></div>
+        </div>
+        <div class="card">
+          <h3>品牌设置</h3>
+          <div class="field"><label>品牌 Logo</label>
+            <div style="display:flex;align-items:center;gap:10px"><div style="width:48px;height:48px;border-radius:8px;background:#1f2937;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">NO</div><button class="small">更换</button></div></div>
+          <div class="field"><label>品牌色</label>
+            <div style="display:flex;gap:8px"><span style="width:28px;height:28px;border-radius:6px;background:#1f2937"></span><span style="width:28px;height:28px;border-radius:6px;background:#e7d3b5"></span><span style="width:28px;height:28px;border-radius:6px;background:#4f46e5"></span><button class="small">＋</button></div></div>
+          <div class="field"><label>字体风格</label><select><option>简约无衬线</option><option>手写温馨</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>SKU 与规格</h3>
+        <table>
+          <tr><th>SKU 编码</th><th>颜色</th><th>容量</th><th>售价</th><th>对应实拍</th><th>状态</th></tr>
+          <tr><td>NC-350-WH</td><td>奶油白</td><td>350ml</td><td>¥ 69</td><td>正面.jpg</td><td><span class="tag ok">已确认</span></td></tr>
+          <tr><td>NC-350-GR</td><td>雾霾绿</td><td>350ml</td><td>¥ 69</td><td>—</td><td><span class="tag warn">缺实拍图</span></td></tr>
+          <tr><td>NC-350-BK</td><td>岩石黑</td><td>350ml</td><td>¥ 75</td><td>侧面.jpg</td><td><span class="tag ok">已确认</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>卖点 <span class="muted">· 只有已批准的卖点会出现在图片和视频中</span></h3>
+        <table>
+          <tr><th>卖点</th><th>来源</th><th>状态</th><th></th></tr>
+          <tr><td>陶瓷内涂层，不留异味</td><td>商家填写</td><td><span class="tag ok">已批准</span></td><td></td></tr>
+          <tr><td>单手开合，防漏杯盖</td><td>商家填写</td><td><span class="tag ok">已批准</span></td><td></td></tr>
+          <tr><td>哑光釉面，手感细腻</td><td>AI 从图片推断</td><td><span class="tag warn">待确认</span></td><td><button class="small" onclick="approve(this)">批准</button> <button class="small">删除</button></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 图片制作 -->
+    <section class="page" id="page-image">
+      <div class="head-row">
+        <div><h2>图片制作</h2><div class="muted">选择用途和模板，确认费用后生成。商品主体来自实拍，只生成背景和排版。</div></div>
+      </div>
+      <div class="steps">
+        <div class="step done"><b>① 用途与模板</b>商品主图 · 场景</div>
+        <div class="step done"><b>② 参数与费用</b>4 张候选 · ¥ 3.2</div>
+        <div class="step cur"><b>③ 预览与修改</b>选择保留的图片</div>
+      </div>
+
+      <div class="card">
+        <h3>① 目标用途</h3>
+        <div class="chips" data-single>
+          <span class="chip">白底主图</span><span class="chip on">场景主图</span><span class="chip">卖点图</span><span class="chip">详情套图</span><span class="chip">广告图</span><span class="chip">社媒图</span>
+        </div>
+        <h3 style="margin-top:16px">场景模板</h3>
+        <div class="grid g5">
+          <div class="tpl on"><div class="ph bg-kitchen">{CUP}</div><div class="name">晨光厨房</div></div>
+          <div class="tpl"><div class="ph bg-wood">{CUP}</div><div class="name">原木书桌</div></div>
+          <div class="tpl"><div class="ph bg-bath">{CUP}</div><div class="name">清爽浅蓝</div></div>
+          <div class="tpl"><div class="ph bg-green">{CUP}</div><div class="name">户外野餐</div></div>
+          <div class="tpl"><div class="ph bg-white">{CUP}</div><div class="name">纯色棚拍</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>② 参数</h3>
+        <div class="grid g4">
+          <div class="field"><label>使用 SKU</label><select><option>NC-350-WH 奶油白</option><option>NC-350-BK 岩石黑</option></select></div>
+          <div class="field"><label>尺寸</label><select><option>800×800 主图</option><option>750×1000 详情</option><option>1080×1920 竖版</option></select></div>
+          <div class="field"><label>候选数量</label><select><option>4 张</option><option>2 张</option><option>6 张</option></select></div>
+          <div class="field"><label>主体保护</label><select><option>强（只换背景）</option><option>中（允许光影调整）</option></select></div>
+        </div>
+        <div class="cost">
+          <span>预计消耗 <b>¥ 3.2</b>（抠图 ¥ 0.4 + 场景生成 4 × ¥ 0.7）　剩余额度 ¥ 124</span>
+          <button class="primary" onclick="toast('已提交生成任务，可在任务进度查看')">确认并生成</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head-row" style="margin-bottom:10px"><h3 style="margin:0">③ 候选结果 <span class="muted">· 第 2 轮</span></h3>
+          <span class="muted">左上角原图用于对照</span></div>
+        <div class="grid g5">
+          <div class="result"><div class="ph bg-photo"><span class="cap tag">原图</span>{CUP}</div><div class="muted" style="text-align:center;margin-top:6px">实拍对照</div></div>
+          <div class="result picked"><div class="ph bg-kitchen"><span class="cap tag ok">已保留</span>{CUP}<span class="price-badge">¥69</span><div class="overlay-text">陶瓷内涂层 · 不留异味</div></div>
+            <div class="acts"><button class="small" onclick="pick(this)">保留</button><button class="small" onclick="go('review')">修改</button></div></div>
+          <div class="result"><div class="ph bg-kitchen" style="filter:hue-rotate(-15deg)">{CUP}</div>
+            <div class="acts"><button class="small" onclick="pick(this)">保留</button><button class="small" onclick="toast('已加入重做，预计 ¥ 0.7')">重做</button></div></div>
+          <div class="result"><div class="ph bg-kitchen" style="filter:brightness(.9)"><span class="cap tag warn">颜色偏差</span>{CUP}</div>
+            <div class="acts"><button class="small" onclick="pick(this)">保留</button><button class="small" onclick="toast('已加入重做，预计 ¥ 0.7')">重做</button></div></div>
+          <div class="result"><div class="ph bg-kitchen" style="filter:saturate(1.4)">{CUP}</div>
+            <div class="acts"><button class="small" onclick="pick(this)">保留</button><button class="small" onclick="toast('已加入重做，预计 ¥ 0.7')">重做</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视频制作 -->
+    <section class="page" id="page-video">
+      <div class="head-row">
+        <div><h2>视频制作</h2><div class="muted">脚本基于已批准卖点生成。每个镜头可选择 AI 生成或模板合成，费用分开计算。</div></div>
+        <button class="primary" onclick="toast('预览渲染中…')">预览成片</button>
+      </div>
+      <div class="steps">
+        <div class="step done"><b>① 脚本</b>15 秒 · 竖版</div>
+        <div class="step cur"><b>② 分镜</b>编辑镜头与素材</div>
+        <div class="step"><b>③ 字幕配音</b>字幕、读音、封面</div>
+        <div class="step"><b>④ 成片预览</b>确认后导出</div>
+      </div>
+
+      <div class="card">
+        <div class="head-row" style="margin-bottom:10px"><h3 style="margin:0">分镜（4 个镜头，共 15 秒）</h3><button class="small">＋ 添加镜头</button></div>
+        <div class="shot"><div class="no">1</div><div class="ph bg-kitchen">{CUP}</div>
+          <div><b>开场：晨光中的杯子</b><div class="muted">字幕：“早上的第一杯，温度刚刚好”</div></div>
+          <div><span class="tag pri">AI 图生视频</span><div class="muted">素材：场景图 #2</div></div>
+          <div><span class="tag ok">已生成</span><div class="muted">4 秒</div></div></div>
+        <div class="shot"><div class="no">2</div><div class="ph bg-white">{CUP}</div>
+          <div><b>卖点：单手开合</b><div class="muted">字幕：“单手开合，防漏杯盖”</div></div>
+          <div><span class="tag">模板合成</span><div class="muted">素材：实拍 侧面.jpg</div></div>
+          <div><span class="tag ok">已完成</span><div class="muted">4 秒</div></div></div>
+        <div class="shot"><div class="no">3</div><div class="ph bg-wood">{CUP}</div>
+          <div><b>卖点：不留异味</b><div class="muted">字幕：“陶瓷内涂层，咖啡茶水都不串味”</div></div>
+          <div><span class="tag pri">AI 图生视频</span><div class="muted">素材：场景图 #1</div></div>
+          <div><span class="tag err">失败</span><div class="muted"><a href="#" onclick="toggleDrawer();return false">查看原因</a></div></div></div>
+        <div class="shot"><div class="no">4</div><div class="ph bg-photo">{CUP}</div>
+          <div><b>结尾：三色 SKU 展示 + 价格</b><div class="muted">字幕：“三色可选，到手 ¥69”</div></div>
+          <div><span class="tag">模板合成</span><div class="muted">素材：SKU 实拍</div></div>
+          <div><span class="tag">待生成</span><div class="muted">3 秒</div></div></div>
+
+        <div class="muted" style="margin-top:12px">时间线</div>
+        <div class="timeline">
+          <div style="flex:4;background:#f59e0b">镜头1 · 4s</div>
+          <div style="flex:4;background:#9ca3af">镜头2 · 4s</div>
+          <div style="flex:4;background:#ef4444">镜头3 · 失败</div>
+          <div style="flex:3;background:#d1d5db;color:#6b7280">镜头4 · 3s</div>
+        </div>
+      </div>
+
+      <div class="cost">
+        <span>剩余待执行：镜头 3 重新生成 <b>¥ 4.5</b>（AI 图生视频）+ 镜头 4 合成 <b>¥ 0.3</b>　共 ¥ 4.8</span>
+        <button class="primary" onclick="toast('已提交 2 个镜头任务')">确认并执行</button>
+      </div>
+    </section>
+
+    <!-- 修改审核 -->
+    <section class="page" id="page-review">
+      <div class="head-row">
+        <div><h2>修改审核</h2><div class="muted">对照实拍检查结果。修改文字、价格和 Logo 不需要重新生成，也不产生费用。</div></div>
+        <div style="display:flex;gap:8px"><button>退回重做</button><button class="primary" onclick="toast('已批准 v3 为最终版本')">批准此版本</button></div>
+      </div>
+      <div class="compare">
+        <div class="card"><h3>实拍原图</h3><div class="ph bg-photo">{CUP}</div></div>
+        <div class="card"><h3>生成结果 <select style="width:auto;font-size:12px;padding:2px 6px"><option>v3（当前）</option><option>v2</option><option>v1</option></select></h3>
+          <div class="ph bg-kitchen">{CUP}<span class="price-badge" id="pv-price">¥69</span><div class="overlay-text" id="pv-text">陶瓷内涂层 · 不留异味</div></div></div>
+        <div>
+          <div class="card">
+            <h3>文字层（免费修改）</h3>
+            <div class="field"><label>卖点文案</label><input value="陶瓷内涂层 · 不留异味" oninput="document.getElementById('pv-text').textContent=this.value"></div>
+            <div class="field"><label>价格</label><input value="¥69" oninput="document.getElementById('pv-price').textContent=this.value"></div>
+            <div class="field"><label>Logo 位置</label><select><option>左上</option><option>右上</option><option>不显示</option></select></div>
+          </div>
+          <div class="card">
+            <h3>审核清单</h3>
+            <div class="check">包装文字一致 <span class="tag ok">通过</span></div>
+            <div class="check">颜色与实拍一致 <span class="tag ok">通过</span></div>
+            <div class="check">杯盖结构完整 <span class="tag ok">通过</span></div>
+            <div class="check">数量 / SKU 对应 <span class="tag ok">通过</span></div>
+            <div class="check">价格与 SKU 一致 <span class="tag warn">请人工确认</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 导出 -->
+    <section class="page" id="page-export">
+      <div class="head-row">
+        <div><h2>成品导出</h2><div class="muted">只能导出已批准的版本。文件按 SKU 与用途归档，附文件清单。</div></div>
+        <button class="primary" onclick="toast('正在打包 NC-350_交付包.zip')">按 SKU 打包下载</button>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th><input type="checkbox" checked style="width:auto"></th><th>预览</th><th>文件</th><th>SKU</th><th>用途</th><th>规格</th><th>版本</th><th>检查</th></tr>
+          <tr><td><input type="checkbox" checked style="width:auto"></td><td><div class="ph bg-white" style="width:44px">{CUP}</div></td><td>白底主图.jpg</td><td>NC-350-WH</td><td>商品主图</td><td>800×800</td><td>v1 已批准</td><td><span class="tag ok">规格符合</span></td></tr>
+          <tr><td><input type="checkbox" checked style="width:auto"></td><td><div class="ph bg-kitchen" style="width:44px">{CUP}</div></td><td>场景主图.jpg</td><td>NC-350-WH</td><td>商品主图</td><td>800×800</td><td>v3 已批准</td><td><span class="tag ok">规格符合</span></td></tr>
+          <tr><td><input type="checkbox" checked style="width:auto"></td><td><div class="ph bg-wood" style="width:44px">{CUP}</div></td><td>卖点图_01.jpg</td><td>NC-350-WH</td><td>详情页</td><td>750×1000</td><td>v1 已批准</td><td><span class="tag ok">规格符合</span></td></tr>
+          <tr><td><input type="checkbox" style="width:auto" disabled></td><td><div class="ph bg-kitchen" style="width:44px;aspect-ratio:9/16">▶</div></td><td>短视频_15s.mp4</td><td>全部</td><td>社媒</td><td>1080×1920</td><td>未批准</td><td><span class="tag warn">含 AI 生成内容，需标识</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 素材记录 -->
+    <section class="page" id="page-assets">
+      <div class="head-row"><div><h2>素材记录</h2><div class="muted">原始、生成和成品素材按商品归档，每个版本可追溯到输入、模板和任务。</div></div></div>
+      <div class="chips" style="margin-bottom:14px"><span class="chip on">全部</span><span class="chip">实拍原图</span><span class="chip">生成图</span><span class="chip">视频镜头</span><span class="chip">成品</span></div>
+      <div class="grid g5">
+        <div class="card" style="padding:8px"><div class="ph bg-photo">{CUP}</div><div style="margin-top:6px">正面.jpg</div><div class="muted">实拍 · 12-01</div></div>
+        <div class="card" style="padding:8px"><div class="ph bg-white">{CUP}</div><div style="margin-top:6px">白底主图 v1</div><div class="muted">由 正面.jpg · 抠图</div></div>
+        <div class="card" style="padding:8px"><div class="ph bg-kitchen">{CUP}</div><div style="margin-top:6px">场景主图 v3</div><div class="muted">模板 晨光厨房 · 第 2 轮</div></div>
+        <div class="card" style="padding:8px"><div class="ph bg-kitchen" style="filter:grayscale(.6)">{CUP}</div><div style="margin-top:6px">场景主图 v2</div><div class="muted">已被 v3 替代</div></div>
+        <div class="card" style="padding:8px"><div class="ph bg-wood">{CUP}</div><div style="margin-top:6px">卖点图_01 v1</div><div class="muted">模板 卖点竖排</div></div>
+      </div>
+    </section>
+
+    <!-- 费用 -->
+    <section class="page" id="page-billing">
+      <div class="head-row"><div><h2>费用记录</h2><div class="muted">图片生成、视频生成和模板合成分开计费。单个商品预算上限 ¥ 100。</div></div></div>
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="card"><div class="muted">图片生成</div><h2>¥ 18.6</h2></div>
+        <div class="card"><div class="muted">AI 视频生成</div><h2>¥ 54.0</h2></div>
+        <div class="card"><div class="muted">模板合成</div><h2>¥ 3.4</h2></div>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th>时间</th><th>任务</th><th>类型</th><th>状态</th><th>消耗</th></tr>
+          <tr><td>12-02 10:42</td><td>镜头 3 图生视频</td><td>AI 视频</td><td><span class="tag err">失败</span></td><td>¥ 0（未扣费，已核实）</td></tr>
+          <tr><td>12-02 10:30</td><td>场景主图 第 2 轮 ×4</td><td>图片</td><td><span class="tag ok">成功</span></td><td>¥ 3.2</td></tr>
+          <tr><td>12-02 10:12</td><td>镜头 1 图生视频</td><td>AI 视频</td><td><span class="tag ok">成功</span></td><td>¥ 4.5</td></tr>
+          <tr><td>12-02 09:55</td><td>场景主图 第 1 轮 ×4</td><td>图片</td><td><span class="tag ok">成功</span></td><td>¥ 3.2</td></tr>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- AI 辅助面板 -->
+  <div class="ai">
+    <div class="ai-head"><b>✦ AI 创作助手</b><span class="muted">建议需你确认后执行</span></div>
+    <div class="ai-quick">
+      <button class="small" onclick="quick('补齐资料')">补齐缺失资料</button>
+      <button class="small" onclick="quick('推荐模板')">推荐模板</button>
+      <button class="small" onclick="quick('优化卖点')">优化卖点文案</button>
+      <button class="small" onclick="quick('写视频脚本')">写视频脚本</button>
+    </div>
+    <div class="ai-msgs" id="msgs">
+      <div class="msg bot">我看了你上传的 3 张实拍图，整理出以下情况：
+        <div class="proposal">
+          <div class="row"><span>材质：304 不锈钢 + 陶瓷釉</span><span class="tag warn">待你确认</span></div>
+          <div class="row"><span>保温时长</span><span class="tag err">缺失，请填写实测值</span></div>
+          <div class="row"><span>雾霾绿 SKU</span><span class="tag err">缺实拍图</span></div>
+        </div>
+        我不会编写图片里看不到的功效参数。
+      </div>
+      <div class="msg user">场景图的背景太暗了，价格字再大一点</div>
+      <div class="msg bot">我理解为两处修改：
+        <div class="proposal">
+          <div class="row"><span>1. 背景提亮（重新生成 1 张）</span><span>¥ 0.7</span></div>
+          <div class="row"><span>2. 价格字号 24 → 32（文字层）</span><span>免费</span></div>
+          <div class="btns"><button class="small primary" onclick="toast('已执行：价格字号调整；背景重做已提交')">确认执行</button><button class="small" onclick="toast('仅执行免费修改')">只改文字</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-input">
+      <textarea id="ai-in" placeholder="输入修改意见，例如：第 3 个镜头换成书桌场景…"></textarea>
+      <button class="primary" onclick="send()">发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务抽屉 -->
+<div class="drawer" id="drawer">
+  <div class="head-row"><h3 style="margin:0">任务进度</h3><button class="small" onclick="toggleDrawer()">关闭</button></div>
+  <div class="task"><div class="top"><span>场景主图 重做 ×1</span><span class="tag pri">运行中</span></div><div class="prog"><i style="width:60%"></i></div><div class="muted" style="margin-top:4px">预计 20 秒</div></div>
+  <div class="task"><div class="top"><span>镜头 4 模板合成</span><span class="tag">排队中</span></div><div class="prog"><i style="width:0"></i></div></div>
+  <div class="task"><div class="top"><span>镜头 3 图生视频</span><span class="tag err">失败</span></div>
+    <div class="muted">失败步骤：视频生成 · 原因：供应商超时，已查询确认任务未执行、未扣费</div>
+    <div style="margin-top:8px;display:flex;gap:6px"><button class="small primary" onclick="toast('已重新提交，预计 ¥ 4.5')">重试（¥ 4.5）</button><button class="small">改为模板合成（¥ 0.3）</button></div></div>
+  <div class="task"><div class="top"><span>场景主图 第 2 轮 ×4</span><span class="tag ok">成功</span></div><div class="prog"><i style="width:100%;background:var(--ok)"></i></div></div>
+  <div class="task"><div class="top"><span>白底主图 抠图</span><span class="tag ok">成功</span></div><div class="prog"><i style="width:100%;background:var(--ok)"></i></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 商品占位图（简笔杯子），替换所有 {CUP}
+  const CUP = '<svg viewBox="0 0 60 80"><rect x="12" y="6" width="36" height="10" rx="3" fill="#374151"/><rect x="14" y="16" width="32" height="58" rx="6" fill="#f5f0e6" stroke="#9ca3af"/><rect x="14" y="40" width="32" height="6" fill="#d6c7ae"/></svg>';
+  document.body.innerHTML = document.body.innerHTML.replaceAll('{CUP}', CUP);
+
+  const pageCtx = {
+    product: '当前在「商品资料」。我可以帮你补齐缺失参数，或从实拍图里整理卖点（整理结果会标为待确认）。',
+    image: '当前在「图片制作」。我可以根据品类推荐场景模板，或把你的修改意见拆成「免费文字修改」和「付费重新生成」。',
+    video: '当前在「视频制作」。镜头 3 生成失败了，可以重试 AI 生成（¥ 4.5），或改用实拍模板合成（¥ 0.3）。',
+    review: '当前在「修改审核」。审核清单里「价格与 SKU 一致」需要你人工确认。',
+    export: '当前在「成品导出」。短视频还未批准，并且含 AI 生成内容，导出前需要加标识。',
+    assets: '当前在「素材记录」。你可以让我找某个版本，例如“找出用晨光厨房模板的所有图”。',
+    billing: '当前在「费用记录」。本商品已用 ¥ 76，单商品预算上限 ¥ 100。超过 80% 后，每次付费生成都会先提示你。'
+  };
+
+  function go(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+    document.querySelectorAll('.nav .item').forEach(i => i.classList.toggle('active', i.dataset.page === name));
+    addMsg('bot', pageCtx[name]);
+  }
+  document.querySelectorAll('.nav .item').forEach(i => i.onclick = () => go(i.dataset.page));
+
+  document.querySelectorAll('.chips').forEach(group => group.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    group.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on');
+  }));
+  document.querySelectorAll('.tpl').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tpl').forEach(x => x.classList.remove('on')); t.classList.add('on');
+  });
+
+  function pick(btn) {
+    const r = btn.closest('.result'); r.classList.toggle('picked');
+    toast(r.classList.contains('picked') ? '已保留' : '已取消保留');
+  }
+  function confirmTag(btn) {
+    const tag = btn.closest('.field').querySelector('.tag');
+    tag.className = 'tag ok'; tag.textContent = '已确认'; btn.remove(); toast('已确认');
+  }
+  function approve(btn) {
+    const tr = btn.closest('tr'); tr.children[2].innerHTML = '<span class="tag ok">已批准</span>'; tr.children[3].innerHTML = '';
+  }
+  function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+
+  let tt;
+  function toast(t) {
+    const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function addMsg(who, html) {
+    const box = document.getElementById('msgs');
+    const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+  const quickReplies = {
+    '补齐资料': '还缺 2 项：<br>1. 保温时长（需实测值）<br>2. 雾霾绿 SKU 的实拍图<br>补齐后才能为该 SKU 生成图片。',
+    '推荐模板': '家居杯具类常用：<div class="proposal"><div class="row"><span>晨光厨房</span><span class="tag ok">推荐</span></div><div class="row"><span>原木书桌</span><span class="tag ok">推荐</span></div><div class="row"><span>户外野餐</span><span class="tag">可选</span></div><div class="btns"><button class="small primary" onclick="go(\'image\')">去图片制作</button></div></div>',
+    '优化卖点': '基于已批准卖点改写（不增加新功效）：<div class="proposal"><div class="row"><span>原：陶瓷内涂层，不留异味</span></div><div class="row"><span>新：咖啡换茶，一冲就净不串味</span></div><div class="btns"><button class="small primary" onclick="toast(\'已替换为新文案\')">采用</button><button class="small">再换一个</button></div></div>',
+    '写视频脚本': '15 秒竖版脚本草稿，共 4 个镜头：开场氛围 → 单手开合 → 不留异味 → 三色价格。<div class="proposal"><div class="row"><span>AI 视频镜头 2 个</span><span>约 ¥ 9.0</span></div><div class="row"><span>模板合成镜头 2 个</span><span>约 ¥ 0.6</span></div><div class="btns"><button class="small primary" onclick="go(\'video\')">放入分镜编辑</button></div></div>'
+  };
+  function quick(k) { addMsg('user', k); setTimeout(() => addMsg('bot', quickReplies[k]), 400); }
+  function send() {
+    const inp = document.getElementById('ai-in'); const v = inp.value.trim(); if (!v) return;
+    addMsg('user', v.replace(/</g, '&lt;')); inp.value = '';
+    setTimeout(() => addMsg('bot', '我理解为以下修改：<div class="proposal"><div class="row"><span>' + v.replace(/</g, '&lt;') + '</span></div><div class="row"><span>预计费用</span><span>¥ 0.7</span></div><div class="btns"><button class="small primary" onclick="toast(\'已提交\')">确认执行</button><button class="small">取消</button></div></div>'), 500);
+  }
+  document.getElementById('ai-in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+</script>
+</body>
+</html>

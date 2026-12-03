@@ -1,0 +1,80 @@
+﻿{
+  "checked_at": "2026-12-02T08:56:57.207370+00:00",
+  "run_id": "d32ccc19249a4938b193cfcd79a9e460",
+  "write_test": true,
+  "results": [
+    {
+      "service": "postgresql",
+      "ok": true,
+      "detail": {
+        "database": "agent_project",
+        "user": "agent_project",
+        "version": "17.12 (Debian 17.12-1.pgdg12+1)",
+        "tls": "verify-full",
+        "write_test": true
+      }
+    },
+    {
+      "service": "redis_redis_cache_db",
+      "ok": true,
+      "detail": {
+        "database": 0,
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "redis_redis_broker_db",
+      "ok": true,
+      "detail": {
+        "database": 1,
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "redis_redis_result_db",
+      "ok": true,
+      "detail": {
+        "database": 2,
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "minio_minio_bucket_originals",
+      "ok": true,
+      "detail": {
+        "bucket": "agent-project-originals",
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "minio_minio_bucket_generated",
+      "ok": true,
+      "detail": {
+        "bucket": "agent-project-generated",
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "minio_minio_bucket_exports",
+      "ok": true,
+      "detail": {
+        "bucket": "agent-project-exports",
+        "tls": "verified",
+        "write_test": true
+      }
+    },
+    {
+      "service": "minio_console",
+      "ok": true,
+      "detail": {
+        "http_status": 200,
+        "tls": "verified"
+      }
+    }
+  ]
+}

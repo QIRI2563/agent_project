@@ -1,0 +1,6 @@
+{
+  "id": "cac-label-rules",
+  "requested_url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+  "accessed": "2026-12-02",
+  "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>"
+}
